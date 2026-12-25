@@ -4,6 +4,16 @@
 
 A lightweight desktop clock for **Windows** — no installation, fully portable.
 
+## Preview
+
+Chinese UI / 中文界面:
+
+![Online Clock - Chinese UI](docs/screenshot-zh.png)
+
+English UI / 英文界面:
+
+![Online Clock - English UI](docs/screenshot-en.png)
+
 ## What it does
 
 - Shows the current **digital time and an analog clock face**, together with the date and weekday
@@ -51,6 +61,16 @@ produces `OnlineClock.exe`. You may rename the exe freely (e.g. `在线时钟.ex
 ## 中文
 
 一款轻量的 **Windows** 桌面时钟 —— 无需安装、绿色便携。
+
+## 预览
+
+中文界面 / Chinese UI:
+
+![在线时钟 - 中文界面](docs/screenshot-zh.png)
+
+英文界面 / English UI:
+
+![Online Clock - 英文界面](docs/screenshot-en.png)
 
 ## 它是干什么的
 
