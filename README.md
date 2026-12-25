@@ -4,6 +4,10 @@
 
 A lightweight desktop clock for **Windows** — no installation, fully portable.
 
+## Download
+
+Grab the latest build from the [Releases](https://github.com/joey20120711-source/online-clock/releases) page (`OnlineClock-v1.0.0-win64-portable.zip`): unzip and double-click `在线时钟.exe`. Requires Windows 10/11.
+
 ## Preview
 
 Chinese UI / 中文界面:
@@ -61,6 +65,10 @@ produces `OnlineClock.exe`. You may rename the exe freely (e.g. `在线时钟.ex
 ## 中文
 
 一款轻量的 **Windows** 桌面时钟 —— 无需安装、绿色便携。
+
+## 下载
+
+从 [Releases](https://github.com/joey20120711-source/online-clock/releases) 页面下载最新构建（`OnlineClock-v1.0.0-win64-portable.zip`）：解压后双击 `在线时钟.exe` 即可。系统要求 Windows 10/11。
 
 ## 预览
 
