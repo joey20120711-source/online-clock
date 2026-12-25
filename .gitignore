@@ -1,0 +1,5 @@
+OnlineClock.exe
+*.WebView2/
+verify*.json
+__pycache__/
+*.pyc
