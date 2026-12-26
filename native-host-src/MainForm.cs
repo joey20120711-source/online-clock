@@ -12,10 +12,49 @@ public sealed class MainForm : Form
     private const string AppRunName = "OnlineClockPro";
     private const int WM_NCLBUTTONDOWN = 0xA1;
     private const int HTCAPTION = 0x2;
+
+    // DWM attributes
+    private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
     private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
     private const int DWMWCP_ROUND = 2;
+    private const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
+    private const int DWMSBT_AUTO = 0;
+    private const int DWMSBT_NONE = 1;
+    private const int DWMSBT_TRANSIENTWINDOW = 3; // Acrylic frosted glass (Win11 22H2+)
+
+    // Win10 Acrylic accent fallback
+    private const int WCA_ACCENT_POLICY = 19;
+    private const int ACCENT_DISABLED = 0;
+    private const int ACCENT_ENABLE_ACRYLICBLURBEHIND = 4;
+
     private const int MiniWidth = 296;
     private const int MiniHeight = 112;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MARGINS
+    {
+        public int cxLeftWidth;
+        public int cxRightWidth;
+        public int cyTopHeight;
+        public int cyBottomHeight;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct AccentPolicy
+    {
+        public int AccentState;
+        public int AccentFlags;
+        public int GradientColor; // ABGR
+        public int AnimationId;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowCompositionAttributeData
+    {
+        public int Attribute;
+        public IntPtr Data;
+        public int SizeOfData;
+    }
 
     [DllImport("user32.dll")]
     private static extern bool ReleaseCapture();
@@ -23,8 +62,14 @@ public sealed class MainForm : Form
     [DllImport("user32.dll")]
     private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, int lParam);
 
+    [DllImport("user32.dll")]
+    private static extern int SetWindowCompositionAttribute(IntPtr hwnd, ref WindowCompositionAttributeData data);
+
     [DllImport("dwmapi.dll", PreserveSig = true)]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+    [DllImport("dwmapi.dll", PreserveSig = true)]
+    private static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS margins);
 
     private readonly AppSettings _settings;
     private readonly WebView2 _webView;
@@ -42,7 +87,7 @@ public sealed class MainForm : Form
     {
         _settings = AppSettings.Load();
 
-        Text = "在線時鐘 Pro";
+        Text = "在线时钟 Pro";
         MinimumSize = new Size(240, 88);
         _normalBounds = new Rectangle(
             _settings.X >= 0 ? _settings.X : 120,
@@ -69,6 +114,14 @@ public sealed class MainForm : Form
         TopMost = _settings.AlwaysOnTop || _settings.MiniMode;
         ApplyWindowChrome(_settings.Frameless || _settings.MiniMode, _settings.MiniMode);
 
+        // Load bundled icon if present next to exe
+        try
+        {
+            var exeIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            if (exeIcon != null) Icon = exeIcon;
+        }
+        catch { }
+
         _webView = new WebView2
         {
             Dock = DockStyle.Fill,
@@ -76,32 +129,32 @@ public sealed class MainForm : Form
         };
         Controls.Add(_webView);
 
-        _miniMenuItem = new ToolStripMenuItem("小浮窗模式 (Mini Float)", null, (_, _) => ToggleMiniMode())
+        _miniMenuItem = new ToolStripMenuItem("桌面小浮窗 (Mini Float)", null, (_, _) => ToggleMiniMode())
         {
             Checked = _settings.MiniMode
         };
-        _topMenuItem = new ToolStripMenuItem("視窗永遠置頂", null, (_, _) => ToggleAlwaysOnTop())
+        _topMenuItem = new ToolStripMenuItem("窗口始终置顶", null, (_, _) => ToggleAlwaysOnTop())
         {
             Checked = _settings.AlwaysOnTop
         };
-        _framelessMenuItem = new ToolStripMenuItem("無邊框懸浮模式", null, (_, _) => ToggleFrameless())
+        _framelessMenuItem = new ToolStripMenuItem("无边框悬浮模式", null, (_, _) => ToggleFrameless())
         {
             Checked = _settings.Frameless
         };
-        _startupMenuItem = new ToolStripMenuItem("開機自動啟動", null, (_, _) => ToggleStartup())
+        _startupMenuItem = new ToolStripMenuItem("开机自动启动", null, (_, _) => ToggleStartup())
         {
             Checked = _settings.LaunchOnStartup
         };
 
         var menu = new ContextMenuStrip();
-        menu.Items.Add("顯示 / 隱藏", null, (_, _) => ToggleVisibility());
+        menu.Items.Add("显示 / 隐藏", null, (_, _) => ToggleVisibility());
         menu.Items.Add(_miniMenuItem);
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(_topMenuItem);
         menu.Items.Add(_framelessMenuItem);
         menu.Items.Add(_startupMenuItem);
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("結束", null, (_, _) =>
+        menu.Items.Add("退出", null, (_, _) =>
         {
             _exiting = true;
             Close();
@@ -109,8 +162,8 @@ public sealed class MainForm : Form
 
         _trayIcon = new NotifyIcon
         {
-            Text = "在線時鐘 Pro",
-            Icon = SystemIcons.Application,
+            Text = "在线时钟 Pro",
+            Icon = Icon ?? SystemIcons.Application,
             ContextMenuStrip = menu,
             Visible = true
         };
@@ -118,12 +171,11 @@ public sealed class MainForm : Form
 
         Load += async (_, _) =>
         {
-            TryEnableRoundedCorners();
+            ApplyDwmGlassEffect(_settings.MiniMode);
             await InitializeWebViewAsync();
             if (_settings.MiniMode)
             {
-                var target = GetMiniTargetBounds();
-                Bounds = target;
+                Bounds = GetMiniTargetBounds();
             }
         };
         FormClosing += OnFormClosing;
@@ -131,16 +183,86 @@ public sealed class MainForm : Form
         Move += (_, _) => SaveBoundsIfNormal();
     }
 
-    private void TryEnableRoundedCorners()
+    protected override void OnHandleCreated(EventArgs e)
     {
+        base.OnHandleCreated(e);
+        ApplyDwmGlassEffect(_settings.MiniMode);
+    }
+
+    /// <summary>
+    /// Enables true per-pixel desktop frosted glass transparency:
+    /// - DwmExtendFrameIntoClientArea(-1) turns RGB(0,0,0) into alpha=0 glass canvas.
+    /// - Win11 22H2+ gets native Acrylic TransientWindow backdrop + rounded corners.
+    /// - Win10 safely falls back to SetWindowCompositionAttribute Acrylic blur.
+    /// </summary>
+    private void ApplyDwmGlassEffect(bool enableGlass)
+    {
+        if (!IsHandleCreated) return;
+
+        try
+        {
+            int dark = 1;
+            DwmSetWindowAttribute(Handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
+        }
+        catch { }
+
         try
         {
             int pref = DWMWCP_ROUND;
             DwmSetWindowAttribute(Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref pref, sizeof(int));
         }
-        catch
+        catch { }
+
+        try
         {
-            // Safe fallback on Windows 10 or systems without DWM corner attribute
+            var margins = enableGlass
+                ? new MARGINS { cxLeftWidth = -1, cxRightWidth = -1, cyTopHeight = -1, cyBottomHeight = -1 }
+                : new MARGINS { cxLeftWidth = 0, cxRightWidth = 0, cyTopHeight = 0, cyBottomHeight = 0 };
+            DwmExtendFrameIntoClientArea(Handle, ref margins);
+        }
+        catch { }
+
+        // Win11 22H2+ Acrylic Backdrop
+        bool win11Applied = false;
+        try
+        {
+            int backdrop = enableGlass ? DWMSBT_TRANSIENTWINDOW : DWMSBT_AUTO;
+            int hr = DwmSetWindowAttribute(Handle, DWMWA_SYSTEMBACKDROP_TYPE, ref backdrop, sizeof(int));
+            win11Applied = (hr == 0);
+        }
+        catch { }
+
+        // Win10 Acrylic blur-behind fallback (only if Win11 backdrop wasn't applied)
+        if (!win11Applied)
+        {
+            try
+            {
+                var accent = new AccentPolicy
+                {
+                    AccentState = enableGlass ? ACCENT_ENABLE_ACRYLICBLURBEHIND : ACCENT_DISABLED,
+                    AccentFlags = 2,
+                    // Subtle dark tint (ABGR: alpha=0x66, B=0x28, G=0x16, R=0x0A)
+                    GradientColor = enableGlass ? unchecked((int)0x6628160A) : 0
+                };
+                int size = Marshal.SizeOf(accent);
+                IntPtr ptr = Marshal.AllocHGlobal(size);
+                try
+                {
+                    Marshal.StructureToPtr(accent, ptr, false);
+                    var data = new WindowCompositionAttributeData
+                    {
+                        Attribute = WCA_ACCENT_POLICY,
+                        Data = ptr,
+                        SizeOfData = size
+                    };
+                    SetWindowCompositionAttribute(Handle, ref data);
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(ptr);
+                }
+            }
+            catch { }
         }
     }
 
@@ -172,7 +294,6 @@ public sealed class MainForm : Form
         {
             step++;
             double t = Math.Min(1.0, (double)step / totalSteps);
-            // Smooth cubic-out easing matching CSS cubic-bezier(0.22, 1, 0.36, 1)
             double ease = 1.0 - Math.Pow(1.0 - t, 3.0);
 
             int x = (int)Math.Round(startBounds.X + (target.X - startBounds.X) * ease);
@@ -181,7 +302,7 @@ public sealed class MainForm : Form
             int h = (int)Math.Round(startBounds.Height + (target.Height - startBounds.Height) * ease);
 
             Bounds = new Rectangle(x, y, w, h);
-            Opacity = startOpacity + (targetOpacity - startOpacity) * ease;
+            Opacity = Math.Clamp(startOpacity + (targetOpacity - startOpacity) * ease, 0.2, 1.0);
 
             if (step >= totalSteps)
             {
@@ -210,7 +331,7 @@ public sealed class MainForm : Form
         var wwwDir = Path.Combine(AppContext.BaseDirectory, "www");
         if (!Directory.Exists(wwwDir))
         {
-            MessageBox.Show($"找不到網頁目錄：{wwwDir}", "在線時鐘 Pro", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"找不到网页目录：{wwwDir}", "在线时钟 Pro", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
@@ -280,20 +401,13 @@ public sealed class MainForm : Form
         _webView.CoreWebView2.PostWebMessageAsJson(payload);
     }
 
-    private void ApplyWindowChrome(bool frameless, bool transparentGlass)
+    private void ApplyWindowChrome(bool frameless, bool glassMode)
     {
         FormBorderStyle = frameless ? FormBorderStyle.None : FormBorderStyle.Sizable;
-        if (transparentGlass)
-        {
-            BackColor = Color.Magenta;
-            TransparencyKey = Color.Magenta;
-        }
-        else
-        {
-            TransparencyKey = Color.Empty;
-            BackColor = frameless ? Color.FromArgb(6, 19, 38) : SystemColors.Window;
-        }
-        TryEnableRoundedCorners();
+        // Black (0,0,0) becomes true alpha=0 transparent inside DWM extended glass frame!
+        BackColor = glassMode ? Color.Black : (frameless ? Color.FromArgb(6, 19, 38) : SystemColors.Window);
+        TransparencyKey = Color.Empty;
+        ApplyDwmGlassEffect(glassMode);
     }
 
     private void ToggleMiniMode() => SetMiniMode(!_settings.MiniMode);
@@ -316,7 +430,7 @@ public sealed class MainForm : Form
             TopMost = true;
             MinimumSize = new Size(240, 88);
             ApplyWindowChrome(true, true);
-            AnimateToBounds(GetMiniTargetBounds(), 0.96);
+            AnimateToBounds(GetMiniTargetBounds(), 0.98);
         }
         else
         {

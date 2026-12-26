@@ -9,6 +9,9 @@
     <AssemblyName>在线时钟</AssemblyName>
     <RootNamespace>OnlineClock</RootNamespace>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon Condition="Exists('..\icon.ico')">..\icon.ico</ApplicationIcon>
+    <Version>2.2.0</Version>
+    <Product>Online Clock Pro</Product>
   </PropertyGroup>
 
   <ItemGroup>
