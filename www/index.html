@@ -30,6 +30,12 @@
                     <option value="en">English</option>
                 </select>
                 <select class="lang-select tz-select" id="tz-select" data-i18n-aria="tzSelectAria" data-i18n-title="tzSelectTitle" aria-label="選擇時區" title="時區"></select>
+                <button class="icon-button mini-toggle-btn" id="mini-button" type="button" data-i18n-aria="miniBtn" data-i18n-title="miniBtnTitle" aria-label="浮窗模式" title="切換透明玻璃浮窗（快捷鍵 M）">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+                        <rect x="11" y="11" width="7" height="6" rx="1.5" fill="currentColor" fill-opacity="0.24"></rect>
+                    </svg>
+                </button>
                 <button class="icon-button" id="theme-button" type="button" data-i18n-aria="themeBtn" data-i18n-title="themeBtn" aria-label="外觀與設定" aria-expanded="false" title="外觀與設定">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="3"></circle>
@@ -386,6 +392,38 @@
             </div>
         </div>
     </div>
+
+    <!-- Transparent Frosted-Glass Floating Mini Window -->
+    <aside class="mini-widget" id="mini-widget" data-tint="auto" aria-hidden="true" data-i18n-aria="miniBtn" aria-label="浮窗模式">
+        <div class="mini-sheen" aria-hidden="true"></div>
+        <div class="mini-drag-handle" id="mini-drag-handle" data-i18n-title="miniDragHint" title="拖曳移動浮窗">
+            <div class="mini-time-row">
+                <span class="mini-ampm hidden" id="mini-ampm">AM</span>
+                <span class="mini-time" id="mini-time">00:00</span>
+                <span class="mini-seconds" id="mini-seconds">00</span>
+            </div>
+            <div class="mini-meta-row">
+                <span class="mini-tz" id="mini-tz">HK</span>
+                <span class="mini-dot" aria-hidden="true">·</span>
+                <span class="mini-date" id="mini-date">--/--</span>
+                <span class="mini-timer-badge hidden" id="mini-timer-badge"></span>
+            </div>
+        </div>
+        <div class="mini-actions">
+            <button class="mini-act-btn" id="mini-tint-btn" type="button" data-i18n-title="miniTint" data-i18n-aria="miniTint" title="切換玻璃色調" aria-label="切換玻璃色調">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            </button>
+            <button class="mini-act-btn" id="mini-opacity-btn" type="button" data-i18n-title="miniOpacity" data-i18n-aria="miniOpacity" title="調整透明度" aria-label="調整透明度">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" fill-opacity="0.3"/></svg>
+            </button>
+            <button class="mini-act-btn" id="mini-pip-btn" type="button" data-i18n-title="miniPinOs" data-i18n-aria="miniPinOs" title="獨立置頂浮窗" aria-label="獨立置頂浮窗">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-7 7M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>
+            </button>
+            <button class="mini-act-btn expand" id="mini-expand-btn" type="button" data-i18n-title="miniExpand" data-i18n-aria="miniExpand" title="還原視窗" aria-label="還原視窗">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+        </div>
+    </aside>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

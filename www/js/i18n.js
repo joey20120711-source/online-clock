@@ -325,8 +325,18 @@
             pomoCfgFocus: '專注（分）',
             pomoCfgShort: '短休（分）',
             pomoCfgLong: '長休（分）',
-            pomoPhaseDoneFocus: '專注完成！起來活動一下吧。',
-            pomoPhaseDoneBreak: '休息結束，準備開始下一輪專注。'
+                        pomoPhaseDoneFocus: '專注完成！起來活動一下吧。',
+            pomoPhaseDoneBreak: '休息結束，準備開始下一輪專注。',
+            miniBtn: '浮窗模式',
+            miniBtnTitle: '切換透明玻璃浮窗（快捷鍵 M）',
+            miniExpand: '還原視窗',
+            miniOpacity: '調整透明度',
+            miniTint: '切換玻璃色調',
+            miniDragHint: '拖曳移動浮窗',
+            miniEntered: '已切換為透明玻璃浮窗',
+            miniExited: '已還原完整視窗',
+            miniPinOs: '獨立置頂浮窗',
+            miniTimerActive: '計時中'
         },
         'zh-CN': {
             title: '在线时钟 Pro',
@@ -464,8 +474,18 @@
             pomoCfgFocus: '专注（分）',
             pomoCfgShort: '短休（分）',
             pomoCfgLong: '长休（分）',
-            pomoPhaseDoneFocus: '专注完成！起来活动一下吧。',
-            pomoPhaseDoneBreak: '休息结束，准备开始下一轮专注。'
+                        pomoPhaseDoneFocus: '专注完成！起来活动一下吧。',
+            pomoPhaseDoneBreak: '休息结束，准备开始下一轮专注。',
+            miniBtn: '浮窗模式',
+            miniBtnTitle: '切换透明玻璃浮窗（快捷键 M）',
+            miniExpand: '还原窗口',
+            miniOpacity: '调整透明度',
+            miniTint: '切换玻璃色调',
+            miniDragHint: '拖拽移动浮窗',
+            miniEntered: '已切换为透明玻璃浮窗',
+            miniExited: '已还原完整窗口',
+            miniPinOs: '独立置顶浮窗',
+            miniTimerActive: '计时中'
         },
         en: {
             title: 'Online Clock Pro',
@@ -603,8 +623,18 @@
             pomoCfgFocus: 'Focus (m)',
             pomoCfgShort: 'Short (m)',
             pomoCfgLong: 'Long (m)',
-            pomoPhaseDoneFocus: 'Focus session complete! Take a breather.',
-            pomoPhaseDoneBreak: 'Break is over. Ready for the next round?'
+                        pomoPhaseDoneFocus: 'Focus session complete! Take a breather.',
+            pomoPhaseDoneBreak: 'Break is over. Ready for the next round?',
+            miniBtn: 'Mini Float',
+            miniBtnTitle: 'Toggle glass mini floating window (M)',
+            miniExpand: 'Expand window',
+            miniOpacity: 'Cycle opacity',
+            miniTint: 'Switch glass tint',
+            miniDragHint: 'Drag to move',
+            miniEntered: 'Switched to glass mini window',
+            miniExited: 'Restored full window',
+            miniPinOs: 'Pop out window',
+            miniTimerActive: 'Running'
         }
     };
 

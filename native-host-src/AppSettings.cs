@@ -12,6 +12,9 @@ public sealed class AppSettings
     public bool AlwaysOnTop { get; set; }
     public bool Frameless { get; set; }
     public bool LaunchOnStartup { get; set; }
+    public bool MiniMode { get; set; }
+    public int MiniX { get; set; } = -1;
+    public int MiniY { get; set; } = -1;
 
     private static string SettingsPath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

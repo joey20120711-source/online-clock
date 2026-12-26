@@ -1648,3 +1648,255 @@ body.display-mode-flip .flip-clock {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* ===== Transparent Frosted-Glass Floating Mini Window ===== */
+.mini-toggle-btn {
+    border-color: rgba(94, 234, 212, 0.28);
+}
+
+.mini-toggle-btn:hover {
+    box-shadow: 0 0 0 2px var(--glow-one), 0 8px 20px rgba(0, 0, 0, 0.16);
+}
+
+.page-shell {
+    transition:
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.34s ease,
+        filter 0.36s ease;
+    transform-origin: center top;
+}
+
+body.mini-mode .page-shell {
+    opacity: 0;
+    transform: scale(0.84) translateY(-18px);
+    filter: blur(10px);
+    pointer-events: none;
+}
+
+body.mini-mode.mini-native-host {
+    background: transparent !important;
+    filter: none !important;
+}
+
+body.mini-mode.mini-native-host::before,
+body.mini-mode.mini-native-host::after {
+    opacity: 0;
+}
+
+.mini-widget {
+    --mini-alpha: 0.56;
+    --mini-bg: rgba(12, 24, 42, var(--mini-alpha));
+    --mini-fg: #f8fbff;
+    --mini-muted: rgba(226, 240, 255, 0.68);
+    --mini-border: rgba(255, 255, 255, 0.24);
+    --mini-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 45%, transparent 100%);
+
+    position: fixed;
+    top: 28px;
+    right: 28px;
+    z-index: 80;
+    width: 288px;
+    min-height: 100px;
+    padding: 14px 18px 13px;
+    border-radius: 24px;
+    background: var(--mini-bg);
+    color: var(--mini-fg);
+    border: 1px solid var(--mini-border);
+    box-shadow:
+        0 20px 48px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    overflow: hidden;
+    user-select: none;
+    touch-action: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, 0, 0) scale(0.72);
+    transform-origin: top right;
+    transition:
+        opacity 0.34s ease,
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.34s ease,
+        background 0.28s ease,
+        border-color 0.28s ease,
+        box-shadow 0.28s ease;
+}
+
+[data-theme-mode="light"] .mini-widget[data-tint="auto"],
+.mini-widget[data-tint="light"] {
+    --mini-bg: rgba(255, 255, 255, var(--mini-alpha));
+    --mini-fg: #0f172a;
+    --mini-muted: rgba(30, 41, 59, 0.68);
+    --mini-border: rgba(255, 255, 255, 0.72);
+    --mini-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.16) 50%, transparent 100%);
+    box-shadow:
+        0 18px 42px rgba(15, 23, 42, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -1px 0 rgba(15, 23, 42, 0.06);
+}
+
+.mini-widget[data-tint="dark"] {
+    --mini-bg: rgba(10, 18, 32, var(--mini-alpha));
+    --mini-fg: #f8fbff;
+    --mini-muted: rgba(226, 240, 255, 0.68);
+    --mini-border: rgba(255, 255, 255, 0.24);
+}
+
+body.mini-mode .mini-widget {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+body.mini-mode.mini-native-host .mini-widget {
+    inset: 4px;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    border-radius: 20px;
+}
+
+.mini-sheen {
+    position: absolute;
+    inset: 0;
+    background: var(--mini-sheen);
+    pointer-events: none;
+}
+
+.mini-drag-handle {
+    position: relative;
+    z-index: 1;
+    cursor: grab;
+}
+
+.mini-drag-handle:active {
+    cursor: grabbing;
+}
+
+.mini-time-row {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    line-height: 1;
+}
+
+.mini-ampm {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--primary);
+}
+
+.mini-ampm.hidden {
+    display: none;
+}
+
+.mini-time {
+    font-family: "Segoe UI Variable Display", "DIN Alternate", "Arial Nova", sans-serif;
+    font-size: 46px;
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.mini-seconds {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.mini-seconds.hidden {
+    display: none;
+}
+
+.mini-meta-row {
+    margin-top: 7px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--mini-muted);
+    letter-spacing: 0.03em;
+}
+
+.mini-timer-badge {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(94, 234, 212, 0.22);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.mini-timer-badge.hidden {
+    display: none;
+}
+
+.mini-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.mini-widget:hover .mini-actions,
+.mini-widget:focus-within .mini-actions {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.mini-act-btn {
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--mini-border);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--mini-fg);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+
+.mini-act-btn:hover {
+    background: var(--primary);
+    color: var(--primary-ink);
+    border-color: transparent;
+    transform: scale(1.06);
+}
+
+.mini-act-btn svg {
+    width: 13px;
+    height: 13px;
+    pointer-events: none;
+}
+
+@media (max-width: 720px) {
+    .mini-toggle-btn {
+        display: grid;
+    }
+
+    .mini-widget {
+        width: min(276px, calc(100vw - 24px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-shell,
+    .mini-widget,
+    .mini-actions {
+        transition-duration: 0.01ms !important;
+    }
+}

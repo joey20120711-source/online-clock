@@ -13,7 +13,8 @@
     let state = {
         alwaysOnTop: false,
         frameless: false,
-        launchOnStartup: false
+        launchOnStartup: false,
+        miniMode: false
     };
     const listeners = [];
 
@@ -44,6 +45,7 @@
                 if (typeof msg.alwaysOnTop === 'boolean') state.alwaysOnTop = msg.alwaysOnTop;
                 if (typeof msg.frameless === 'boolean') state.frameless = msg.frameless;
                 if (typeof msg.launchOnStartup === 'boolean') state.launchOnStartup = msg.launchOnStartup;
+                if (typeof msg.miniMode === 'boolean') state.miniMode = msg.miniMode;
                 emit();
             }
         });
@@ -79,11 +81,21 @@
             send('setLaunchOnStartup', { value: state.launchOnStartup });
             emit();
         },
+        setMiniMode: function (enabled) {
+            state.miniMode = Boolean(enabled);
+            send('setMiniMode', { value: state.miniMode });
+            emit();
+        },
+        toggleMiniMode: function () {
+            state.miniMode = !state.miniMode;
+            send('toggleMiniMode', { value: state.miniMode });
+            emit();
+        },
         minimizeToTray: function () {
             send('minimizeToTray');
         },
         startDrag: function () {
-            if (hostActive && state.frameless) {
+            if (hostActive && (state.frameless || state.miniMode)) {
                 send('startDrag');
             }
         }

@@ -74,7 +74,11 @@
             worldOffsetHours: 0,
             alarms: loadJSON('clock-alarms', []),
             pomoCfg: loadJSON('clock-pomo-cfg', { focus: 25, short: 5, long: 15 }),
-            pomoStats: loadJSON('clock-pomo-stats', { date: todayKey(), count: 0 })
+            pomoStats: loadJSON('clock-pomo-stats', { date: todayKey(), count: 0 }),
+            miniMode: false,
+            miniTint: localStorage.getItem('clock-mini-tint') || 'auto',
+            miniAlpha: parseFloat(localStorage.getItem('clock-mini-alpha') || '0.56') || 0.56,
+            miniPos: loadJSON('clock-mini-pos', null)
         };
 
         if (!I18N[state.lang]) state.lang = 'zh-TW';
@@ -119,6 +123,24 @@
         const secondHand = el('second-hand');
         const toast = el('toast');
         const copyrightYear = el('copyright-year');
+
+        // Mini Floating Window
+        const miniButton = el('mini-button');
+        const miniWidget = el('mini-widget');
+        const miniDragHandle = el('mini-drag-handle');
+        const miniTimeEl = el('mini-time');
+        const miniSecondsEl = el('mini-seconds');
+        const miniAmPmEl = el('mini-ampm');
+        const miniTzEl = el('mini-tz');
+        const miniDateEl = el('mini-date');
+        const miniTimerBadge = el('mini-timer-badge');
+        const miniTintBtn = el('mini-tint-btn');
+        const miniOpacityBtn = el('mini-opacity-btn');
+        const miniPipBtn = el('mini-pip-btn');
+        const miniExpandBtn = el('mini-expand-btn');
+        let pipWindow = null;
+        let pipTimeEl = null;
+        let pipSecEl = null;
 
         // Settings controls
         const opt24h = el('opt-24h');
@@ -374,6 +396,28 @@
                 digitalSeconds.textContent = ss;
                 digitalAmPm.textContent = ampm;
                 digitalAmPm.classList.toggle('hidden', state.use24h);
+
+                // Sync frosted-glass mini window
+                miniTimeEl.textContent = hh + ':' + mm;
+                miniSecondsEl.textContent = ss;
+                miniSecondsEl.classList.toggle('hidden', !state.showSeconds);
+                miniAmPmEl.textContent = ampm;
+                miniAmPmEl.classList.toggle('hidden', state.use24h);
+                miniDateEl.textContent = pad2(p.month) + '/' + pad2(p.day);
+                miniTzEl.textContent = getTzObj(state.tz).name[state.lang] || getTzObj(state.tz).face;
+                if (timerRunning) {
+                    miniTimerBadge.textContent = '⏱ ' + formatHMS(Math.ceil(timerRemainingMs / 1000));
+                    miniTimerBadge.classList.remove('hidden');
+                } else if (pomoRunning) {
+                    miniTimerBadge.textContent = '🍅 ' + formatHMS(Math.ceil(pomoRemainingMs / 1000));
+                    miniTimerBadge.classList.remove('hidden');
+                } else {
+                    miniTimerBadge.classList.add('hidden');
+                }
+                if (pipTimeEl && pipSecEl) {
+                    pipTimeEl.textContent = hh + ':' + mm;
+                    pipSecEl.textContent = state.showSeconds ? (':' + ss) : '';
+                }
 
                 lastFlipH = triggerFlip(flipHour, hh, lastFlipH);
                 lastFlipM = triggerFlip(flipMinute, mm, lastFlipM);
@@ -1176,6 +1220,125 @@
             });
         });
 
+        // Transparent Frosted-Glass Floating Mini Window
+        function applyMiniStyles() {
+            miniWidget.setAttribute('data-tint', state.miniTint);
+            miniWidget.style.setProperty('--mini-alpha', String(state.miniAlpha));
+            if (state.miniPos && !Bridge.isHostAvailable()) {
+                const maxX = Math.max(8, window.innerWidth - 296);
+                const maxY = Math.max(8, window.innerHeight - 108);
+                const x = Math.min(maxX, Math.max(8, state.miniPos.x));
+                const y = Math.min(maxY, Math.max(8, state.miniPos.y));
+                miniWidget.style.left = x + 'px';
+                miniWidget.style.top = y + 'px';
+                miniWidget.style.right = 'auto';
+            }
+            if (!('documentPictureInPicture' in window)) {
+                miniPipBtn.style.display = 'none';
+            }
+        }
+
+        function setMiniMode(enabled, fromHost) {
+            state.miniMode = Boolean(enabled);
+            body.classList.toggle('mini-mode', state.miniMode);
+            body.classList.toggle('mini-native-host', state.miniMode && Bridge.isHostAvailable());
+            miniWidget.setAttribute('aria-hidden', String(!state.miniMode));
+            applyMiniStyles();
+            if (state.miniMode) {
+                closeSettings();
+                lastSecond = -1;
+                updateMainClock(new Date());
+                if (!fromHost && Bridge.isHostAvailable()) {
+                    Bridge.setMiniMode(true);
+                }
+                if (!fromHost) showToast(t('miniEntered'));
+            } else {
+                if (!fromHost && Bridge.isHostAvailable()) {
+                    Bridge.setMiniMode(false);
+                }
+                if (!fromHost) showToast(t('miniExited'));
+                if (state.activeTab === 'clock' && state.displayMode === 'hybrid') {
+                    setTimeout(createClockMarks, 60);
+                }
+            }
+        }
+
+        miniButton.addEventListener('click', function () {
+            setMiniMode(!state.miniMode, false);
+        });
+        miniExpandBtn.addEventListener('click', function () {
+            setMiniMode(false, false);
+        });
+        miniTintBtn.addEventListener('click', function () {
+            const order = ['auto', 'dark', 'light'];
+            state.miniTint = order[(order.indexOf(state.miniTint) + 1) % order.length];
+            localStorage.setItem('clock-mini-tint', state.miniTint);
+            applyMiniStyles();
+        });
+        miniOpacityBtn.addEventListener('click', function () {
+            const steps = [0.36, 0.56, 0.78];
+            const idx = steps.findIndex(function (v) { return Math.abs(v - state.miniAlpha) < 0.05; });
+            state.miniAlpha = steps[(idx + 1) % steps.length];
+            localStorage.setItem('clock-mini-alpha', String(state.miniAlpha));
+            applyMiniStyles();
+        });
+        miniPipBtn.addEventListener('click', async function () {
+            if (!('documentPictureInPicture' in window)) return;
+            try {
+                if (pipWindow && !pipWindow.closed) {
+                    pipWindow.close();
+                    pipWindow = null;
+                    pipTimeEl = null;
+                    pipSecEl = null;
+                    return;
+                }
+                pipWindow = await window.documentPictureInPicture.requestWindow({ width: 270, height: 100 });
+                pipWindow.document.body.style.cssText = 'margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(8,22,40,0.92),rgba(14,116,111,0.86));color:#f8fbff;font-family:Segoe UI,system-ui,sans-serif;user-select:none;';
+                pipWindow.document.body.innerHTML = '<div style="display:flex;align-items:baseline;gap:2px"><span id="pt" style="font-size:44px;font-weight:400;letter-spacing:-0.04em;font-variant-numeric:tabular-nums">00:00</span><span id="ps" style="font-size:22px;color:#5eead4;font-variant-numeric:tabular-nums">:00</span></div>';
+                pipTimeEl = pipWindow.document.getElementById('pt');
+                pipSecEl = pipWindow.document.getElementById('ps');
+                pipWindow.addEventListener('pagehide', function () {
+                    pipWindow = null;
+                    pipTimeEl = null;
+                    pipSecEl = null;
+                });
+                lastSecond = -1;
+                updateMainClock(new Date());
+            } catch (_) {}
+        });
+
+        // Smooth pointer-event dragging for in-app floating glass widget (or native drag on host)
+        let miniDragging = false;
+        let miniDragOX = 0;
+        let miniDragOY = 0;
+        miniDragHandle.addEventListener('pointerdown', function (e) {
+            if (Bridge.isHostAvailable() && state.miniMode) {
+                Bridge.startDrag();
+                return;
+            }
+            miniDragging = true;
+            const rect = miniWidget.getBoundingClientRect();
+            miniDragOX = e.clientX - rect.left;
+            miniDragOY = e.clientY - rect.top;
+            miniDragHandle.setPointerCapture(e.pointerId);
+        });
+        miniDragHandle.addEventListener('pointermove', function (e) {
+            if (!miniDragging) return;
+            const maxX = Math.max(8, window.innerWidth - miniWidget.offsetWidth - 8);
+            const maxY = Math.max(8, window.innerHeight - miniWidget.offsetHeight - 8);
+            const x = Math.min(maxX, Math.max(8, e.clientX - miniDragOX));
+            const y = Math.min(maxY, Math.max(8, e.clientY - miniDragOY));
+            miniWidget.style.left = x + 'px';
+            miniWidget.style.top = y + 'px';
+            miniWidget.style.right = 'auto';
+            state.miniPos = { x: Math.round(x), y: Math.round(y) };
+        });
+        miniDragHandle.addEventListener('pointerup', function () {
+            if (!miniDragging) return;
+            miniDragging = false;
+            saveJSON('clock-mini-pos', state.miniPos);
+        });
+
         // Native Desktop Host integration (Plan D)
         Bridge.onChange(function (available, hostState) {
             nativeSection.classList.toggle('hidden', !available);
@@ -1183,6 +1346,9 @@
             nativeFrameless.checked = hostState.frameless;
             nativeAutostart.checked = hostState.launchOnStartup;
             body.classList.toggle('frameless-mode', available && hostState.frameless);
+            if (typeof hostState.miniMode === 'boolean' && hostState.miniMode !== state.miniMode) {
+                setMiniMode(hostState.miniMode, true);
+            }
         });
         nativeOntop.addEventListener('change', function () { Bridge.setAlwaysOnTop(nativeOntop.checked); });
         nativeFrameless.addEventListener('change', function () { Bridge.setFrameless(nativeFrameless.checked); });
@@ -1200,11 +1366,15 @@
             if (event.key === 'Escape') {
                 closeSettings();
                 if (alertOverlay.classList.contains('open')) closeAlert();
+                if (state.miniMode) setMiniMode(false, false);
                 return;
             }
             if (isEditable) return;
             if ((event.key === 'f' || event.key === 'F') && !event.ctrlKey && !event.metaKey && !event.altKey) {
                 toggleFullscreen();
+            }
+            if ((event.key === 'm' || event.key === 'M') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                setMiniMode(!state.miniMode, false);
             }
         });
 
@@ -1231,6 +1401,7 @@
         applyTimezone(state.tz);
         switchTab(state.activeTab);
         createClockMarks();
+        applyMiniStyles();
         Bridge.init();
         tickLoop();
     });

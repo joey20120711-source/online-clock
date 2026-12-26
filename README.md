@@ -4,7 +4,9 @@
 
 A lightweight, fully offline desktop clock & productivity suite for **Windows** — no installation, fully portable.
 
-## Preview (v2.0.0)
+## Preview (v2.1.0)
+
+![Frosted-Glass Floating Mini Window](docs/preview-mini.png)
 
 | Main Clock (Aurora Dark + Lunar) | Flip Clock (Dawn Light) |
 |---|---|
@@ -16,7 +18,11 @@ A lightweight, fully offline desktop clock & productivity suite for **Windows** 
 
 ## Download
 
-Grab the latest build from the [Releases](https://github.com/joey20120711-source/online-clock/releases) page (`OnlineClock-v2.0.0-win64-portable.zip`): unzip and double-click `在线时钟.exe`. Requires Windows 10/11.
+Grab the latest build from the [Releases](https://github.com/joey20120711-source/online-clock/releases) page (`OnlineClock-v2.1.0-win64-portable.zip`): unzip and double-click `在线时钟.exe`. Requires Windows 10/11.
+
+## What's New in v2.1.0
+
+- **Transparent Frosted-Glass Floating Mini Window (`M` shortcut)**: One-click topbar toggle smoothly morphing (`cubic-bezier(0.22, 1, 0.36, 1)`) between the full window and a compact translucent frosted-glass pill (`backdrop-filter: blur(22px) saturate(170%)`). Supports pointer dragging with boundary clamping, saved position, opacity cycling (`36% / 56% / 78%`), auto/dark/light glass tint, live countdown/pomodoro indicator badge, browser `documentPictureInPicture` pop-out, and **native Windows OS window morph** (`native-host-src/` with Win11 DWM rounded corners, transparent WebView2 background, always-on-top, and tray menu toggle).
 
 ## What's New in v2.0.0 (Plans A + B + C + D)
 
@@ -70,7 +76,9 @@ See [native-host-src/README.md](native-host-src/README.md) for details.
 
 一款轻量、完全离线的 **Windows** 桌面时钟与效率工具 —— 无需安装、绿色便携。
 
-## 界面预览（v2.0.0）
+## 界面预览（v2.1.0）
+
+![透明磨砂玻璃浮窗模式](docs/preview-mini.png)
 
 | 主时钟（极光青 + 农历） | 翻页钟模式（晨曦白浅色） |
 |---|---|
@@ -82,7 +90,11 @@ See [native-host-src/README.md](native-host-src/README.md) for details.
 
 ## 下载
 
-从 [Releases](https://github.com/joey20120711-source/online-clock/releases) 页面下载最新构建（`OnlineClock-v2.0.0-win64-portable.zip`）：解压后双击 `在线时钟.exe` 即可。系统要求 Windows 10/11。
+从 [Releases](https://github.com/joey20120711-source/online-clock/releases) 页面下载最新构建（`OnlineClock-v2.1.0-win64-portable.zip`）：解压后双击 `在线时钟.exe` 即可。系统要求 Windows 10/11。
+
+## v2.1.0 升级亮点
+
+- **透明磨砂玻璃浮窗模式（快捷键 `M`）**：顶栏新增浮窗按钮，支持顺滑弹簧过渡动画（`cubic-bezier(0.22, 1, 0.36, 1)`）缩为紧凑半透明毛玻璃浮窗（`backdrop-filter: blur(22px) saturate(170%)`）。支持鼠标/触控拖拽、边缘吸附与位置记忆、透明度循环（`36% / 56% / 78%`）、深浅玻璃色调切换、倒计时/番茄钟微型进度胶囊、浏览器 `documentPictureInPicture` 独立置顶窗口，以及**原生 Windows 宿主动画缩放透明置顶浮窗**（含 Win11 圆角与托盘菜单开关）。
 
 ## v2.0.0 升级亮点（方案 A + B + C + D 全功能）
 
