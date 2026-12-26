@@ -4,19 +4,19 @@
 
 A lightweight, fully offline desktop clock & productivity suite for **Windows** — no installation, fully portable.
 
+## Preview (v2.0.0)
+
+| Main Clock (Aurora Dark + Lunar) | Flip Clock (Dawn Light) |
+|---|---|
+| ![Main Clock](docs/preview-main.png) | ![Flip Clock](docs/preview-flip.png) |
+
+| World Clock & Time Offset Slider | Pomodoro Focus Timer |
+|---|---|
+| ![World Clock](docs/preview-world.png) | ![Pomodoro Focus](docs/preview-pomodoro.png) |
+
 ## Download
 
 Grab the latest build from the [Releases](https://github.com/joey20120711-source/online-clock/releases) page (`OnlineClock-v2.0.0-win64-portable.zip`): unzip and double-click `在线时钟.exe`. Requires Windows 10/11.
-
-## Preview (v1.0)
-
-Chinese UI / 中文界面:
-
-![Online Clock - Chinese UI](docs/screenshot-zh.png)
-
-English UI / 英文界面:
-
-![Online Clock - English UI](docs/screenshot-en.png)
 
 ## What's New in v2.0.0 (Plans A + B + C + D)
 
@@ -54,6 +54,7 @@ See [native-host-src/README.md](native-host-src/README.md) for details.
 | [native-host-src/](native-host-src/) | .NET 8 WinForms + WebView2 host source with tray, always-on-top, frameless overlay & autostart |
 | [app.cs](app.cs) | Original lightweight WinForms + WebView2 host |
 | [升級說明.md](升級說明.md) | Detailed Traditional Chinese v2.0.0 upgrade notes |
+| [docs/](docs/) | Preview screenshots for v2.0.0 and v1.0 |
 | [gen_icon.py](gen_icon.py) | Regenerates `icon.ico` (needs Pillow) |
 | [build.cmd](build.cmd) | One-command build for the original `app.cs` host |
 
@@ -68,6 +69,16 @@ See [native-host-src/README.md](native-host-src/README.md) for details.
 ## 中文
 
 一款轻量、完全离线的 **Windows** 桌面时钟与效率工具 —— 无需安装、绿色便携。
+
+## 界面预览（v2.0.0）
+
+| 主时钟（极光青 + 农历） | 翻页钟模式（晨曦白浅色） |
+|---|---|
+| ![主时钟预览](docs/preview-main.png) | ![翻页钟预览](docs/preview-flip.png) |
+
+| 世界时钟与时差模拟滑块 | 番茄钟专注 |
+|---|---|
+| ![世界时钟预览](docs/preview-world.png) | ![番茄钟预览](docs/preview-pomodoro.png) |
 
 ## 下载
 
