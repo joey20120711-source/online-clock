@@ -26,7 +26,24 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Publish self-contained win-x64 native host
+      - name: Publish single-file standalone win-x64 exe
+        shell: pwsh
+        run: |
+          dotnet publish native-host-src/OnlineClock.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -o dist/single
+          $exe = Get-ChildItem -Path dist/single -Filter "*.exe" | Select-Object -First 1
+          if (-not $exe) { throw "No .exe found in dist/single" }
+          Copy-Item -Force $exe.FullName "OnlineClock-v2.2.1-win64-portable.exe"
+          Get-Item "OnlineClock-v2.2.1-win64-portable.exe" | Select-Object Name, Length
+
+      - name: Publish folder-based win-x64 portable zip
+        shell: pwsh
         run: |
           dotnet publish native-host-src/OnlineClock.csproj `
             -c Release `
@@ -35,35 +52,35 @@ jobs:
             -p:PublishSingleFile=false `
             -p:IncludeNativeLibrariesForSelfExtract=true `
             -o publish/OnlineClock
-
-      - name: Bundle web UI and docs
-        shell: pwsh
-        run: |
           Copy-Item -Recurse -Force www publish/OnlineClock/www
           if (Test-Path "升級說明.md") { Copy-Item -Force "升級說明.md" publish/OnlineClock/ }
           if (Test-Path "README.md") { Copy-Item -Force "README.md" publish/OnlineClock/ }
+          Compress-Archive -Path publish/OnlineClock -DestinationPath OnlineClock-v2.2.1-win64-desktop-float.zip -Force
 
-      - name: Create portable zip
-        shell: pwsh
-        run: |
-          Compress-Archive -Path publish/OnlineClock -DestinationPath OnlineClock-v2.2.0-win64-desktop-float.zip -Force
-
-      - name: Upload artifact
+      - name: Upload standalone exe artifact
         uses: actions/upload-artifact@v4
         with:
-          name: OnlineClock-v2.2.0-win64-desktop-float
-          path: OnlineClock-v2.2.0-win64-desktop-float.zip
+          name: OnlineClock-v2.2.1-win64-portable-exe
+          path: OnlineClock-v2.2.1-win64-portable.exe
 
-      - name: Publish GitHub Release v2.2.0
+      - name: Upload portable zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnlineClock-v2.2.1-win64-desktop-float
+          path: OnlineClock-v2.2.1-win64-desktop-float.zip
+
+      - name: Publish GitHub Release v2.2.1
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.2.0
-          name: v2.2.0 — Real Windows Desktop Frosted-Glass Float
+          tag_name: v2.2.1
+          name: v2.2.1 — Standalone Single-File .exe + Desktop Float Zip
           body: |
-            Compiled native `.NET 8 WinForms + WebView2` Windows desktop executable with **true desktop frosted-glass floating window** support!
-            - Unzip `OnlineClock-v2.2.0-win64-desktop-float.zip` and double-click `在线时钟.exe`.
-            - Click the topbar floating-window button (or press `M`) to morph the OS window directly onto the desktop as a compact transparent rounded floating clock.
-            - Self-contained `win-x64` build (no separate .NET runtime required).
-          files: OnlineClock-v2.2.0-win64-desktop-float.zip
+            Compiled native `.NET 8 WinForms + WebView2` Windows desktop release with **true desktop frosted-glass floating window** support!
+            - **Standalone single-file (recommended):** Download `OnlineClock-v2.2.1-win64-portable.exe` and double-click to run immediately — no unzipping and no sidecar `www/` folder needed. Web assets are embedded inside the executable and auto-extracted to `%LocalAppData%\ClockApp\embedded-www\<version>\`.
+            - **Folder-based zip:** Download `OnlineClock-v2.2.1-win64-desktop-float.zip`, unzip, and run `在线时钟.exe`.
+            - Both are self-contained `win-x64` builds (no separate .NET runtime required). Click the topbar floating-window button (or press `M`) to toggle the rounded desktop frosted-glass float.
+          files: |
+            OnlineClock-v2.2.1-win64-portable.exe
+            OnlineClock-v2.2.1-win64-desktop-float.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

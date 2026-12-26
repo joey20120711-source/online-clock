@@ -328,8 +328,8 @@ public sealed class MainForm : Form
         var env = await CoreWebView2Environment.CreateAsync(null, userDataDir);
         await _webView.EnsureCoreWebView2Async(env);
 
-        var wwwDir = Path.Combine(AppContext.BaseDirectory, "www");
-        if (!Directory.Exists(wwwDir))
+        var wwwDir = ResolveWwwDirectory();
+        if (!File.Exists(Path.Combine(wwwDir, "index.html")))
         {
             MessageBox.Show($"找不到网页目录：{wwwDir}", "在线时钟 Pro", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
@@ -341,6 +341,55 @@ public sealed class MainForm : Form
         _webView.CoreWebView2.WebMessageReceived += OnWebMessageReceived;
         _webView.CoreWebView2.NavigationCompleted += (_, _) => PushHostState();
         _webView.CoreWebView2.Navigate("https://clock.local/index.html");
+    }
+
+    private static string ResolveWwwDirectory()
+    {
+        var sidecarDir = Path.Combine(AppContext.BaseDirectory, "www");
+        if (File.Exists(Path.Combine(sidecarDir, "index.html")))
+        {
+            return sidecarDir;
+        }
+
+        var assembly = typeof(MainForm).Assembly;
+        var version = assembly.GetName().Version?.ToString() ?? "2.2.1.0";
+        var extractDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "ClockApp", "embedded-www", version);
+        var markerPath = Path.Combine(extractDir, ".extracted");
+        var indexPath = Path.Combine(extractDir, "index.html");
+
+        if (File.Exists(indexPath) && File.Exists(markerPath))
+        {
+            return extractDir;
+        }
+
+        Directory.CreateDirectory(extractDir);
+        const string prefix = "www/";
+        foreach (var resourceName in assembly.GetManifestResourceNames())
+        {
+            if (!resourceName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
+
+            var relPath = resourceName[prefix.Length..]
+                .Replace('\\', Path.DirectorySeparatorChar)
+                .Replace('/', Path.DirectorySeparatorChar);
+            if (string.IsNullOrWhiteSpace(relPath)) continue;
+
+            var destPath = Path.Combine(extractDir, relPath);
+            var destDir = Path.GetDirectoryName(destPath);
+            if (!string.IsNullOrEmpty(destDir))
+            {
+                Directory.CreateDirectory(destDir);
+            }
+
+            using var stream = assembly.GetManifestResourceStream(resourceName);
+            if (stream == null) continue;
+            using var file = File.Create(destPath);
+            stream.CopyTo(file);
+        }
+
+        File.WriteAllText(markerPath, version);
+        return extractDir;
     }
 
     private void OnWebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
