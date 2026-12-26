@@ -992,7 +992,7 @@
         </header>
 
         <main class="main-stage">
-            <section class="hero-clock" data-i18n-aria="heroAria" aria-label="当前北京时间">
+            <section class="hero-clock" data-i18n-aria="heroAria" aria-label="当前时间">
                 <p class="date-kicker" id="weekday-display" data-i18n="weekday">星期</p>
                 <div class="date-display" id="date-display" data-i18n="datePlaceholder">正在获取当前日期…</div>
 
@@ -1044,7 +1044,7 @@
                             <path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"></path>
                             <circle cx="12" cy="12" r="2.5"></circle>
                         </svg>
-                        <span data-i18n="hideDigital">隐藏数字时间</span>
+                        <span id="toggle-digital-label" data-i18n="hideDigital">隐藏数字时间</span>
                     </button>
                     <button class="control-button" id="fullscreen-control" type="button">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1053,7 +1053,7 @@
                             <path d="M8 21H3v-5"></path>
                             <path d="M16 21h5v-5"></path>
                         </svg>
-                        <span data-i18n="fsShow">全屏显示</span>
+                        <span id="fullscreen-control-label" data-i18n="fsShow">全屏显示</span>
                     </button>
                 </div>
             </section>
@@ -1097,6 +1097,8 @@
             const toggleDigitalButton = document.getElementById('toggle-digital');
             const fullscreenButton = document.getElementById('fullscreen-button');
             const fullscreenControl = document.getElementById('fullscreen-control');
+            const toggleDigitalLabel = document.getElementById('toggle-digital-label');
+            const fullscreenControlLabel = document.getElementById('fullscreen-control-label');
             const toast = document.getElementById('toast');
             const copyrightYear = document.getElementById('copyright-year');
             const langSelect = document.getElementById('lang-select');
@@ -1513,7 +1515,7 @@
 
             function updateDigitalVisibility() {
                 body.classList.toggle('hidden-digital', !showDigital);
-                toggleDigitalButton.lastChild.textContent = showDigital ? t('hideDigital') : t('showDigital');
+                toggleDigitalLabel.textContent = showDigital ? t('hideDigital') : t('showDigital');
                 localStorage.setItem('clock-show-digital', String(showDigital));
             }
 
@@ -1534,7 +1536,7 @@
                 body.classList.toggle('fullscreen-mode', active);
                 fullscreenButton.setAttribute('aria-label', active ? t('fsExit') : t('fsEnter'));
                 fullscreenButton.title = active ? t('fsExit') : t('fsShow');
-                fullscreenControl.lastChild.textContent = active ? t('fsExit') : t('fsShow');
+                fullscreenControlLabel.textContent = active ? t('fsExit') : t('fsShow');
             }
 
             function showToast(message) {
