@@ -1,14 +1,14 @@
-# Online Clock / 在线时钟
+# Online Clock Pro / 在线时钟 Pro
 
 **English** · [中文](#中文)
 
-A lightweight desktop clock for **Windows** — no installation, fully portable.
+A lightweight, fully offline desktop clock & productivity suite for **Windows** — no installation, fully portable.
 
 ## Download
 
-Grab the latest build from the [Releases](https://github.com/joey20120711-source/online-clock/releases) page (`OnlineClock-v1.0.0-win64-portable.zip`): unzip and double-click `在线时钟.exe`. Requires Windows 10/11.
+Grab the latest build from the [Releases](https://github.com/joey20120711-source/online-clock/releases) page (`OnlineClock-v2.0.0-win64-portable.zip`): unzip and double-click `在线时钟.exe`. Requires Windows 10/11.
 
-## Preview
+## Preview (v1.0)
 
 Chinese UI / 中文界面:
 
@@ -18,41 +18,44 @@ English UI / 英文界面:
 
 ![Online Clock - English UI](docs/screenshot-en.png)
 
-## What it does
+## What's New in v2.0.0 (Plans A + B + C + D)
 
-- Shows the current **digital time and an analog clock face**, together with the date and weekday
-- **17 time zones** to choose from: Beijing, Tokyo, Seoul, Singapore, New Delhi, Dubai, Moscow, Paris, London, UTC, New York, Chicago, Denver, Los Angeles, São Paulo, Sydney, Auckland — the digital time, date and the label on the clock face all follow the selected zone
-- **6 themes** (Aurora, Ocean, Forest, Sunset, Violet, Graphite)
-- Hide / show the digital time
-- **Fullscreen** (button or press `F`, `Esc` to exit)
-- **Chinese / English** interface, switchable in the top-right corner
-- Every preference (language, time zone, theme, digital-time visibility) is **remembered automatically**
-
-## How it's built
-
-- A tiny native **C# (WinForms) host** ([app.cs](app.cs)) embeds a **WebView2** control
-- The entire UI is plain **HTML/CSS/JS** in [www/index.html](www/index.html), rendered by the WebView2 (Edge Chromium) engine — so tweaking text, styles or themes is trivial
-- Time formatting uses the standard `Intl.DateTimeFormat` API with the selected IANA time zone
+- **Display Modes & Polish (A/C)**: Hybrid (Analog + Digital), **Flip Clock**, and **Minimal Big Digits**; **12/24h toggle**, **show/hide seconds**, **smooth sweep vs. tick second hand**; **Traditional Chinese (`zh-TW`)**, **Simplified Chinese (`zh-CN`)**, and **English (`en`)**; brightness dimmer and **OLED burn-in pixel-shift** guard.
+- **8 Themes**: 6 dark (Aurora, Ocean, Forest, Sunset, Violet, Graphite) + 2 light (Dawn, Warm Paper) with theme-synced glow and `<select>` dropdowns.
+- **World Clock & Lunar Calendar (C)**: Customizable pinned cities across **19 time zones** (including Hong Kong & Taipei) with day/night indicators, relative time difference, cross-day badges, an interactive **meeting-time offset slider**, and offline **Chinese lunar calendar & 24 solar terms** (1900–2100).
+- **Productivity Timer Suite (B)**:
+  - **Alarms**: multiple alarms, repeat weekdays, custom labels, 5-minute snooze, and 4 offline Web Audio API chime presets.
+  - **Countdown Timer**: quick presets (1/5/10/25/45 min) + custom duration and circular progress ring.
+  - **Stopwatch**: millisecond precision, lap records, one-click copy.
+  - **Pomodoro**: customizable focus/break cycles, daily completed session counter, and focus fullscreen mode.
+- **Performance & Bug Fixes (A)**: Cached once-per-second timezone offset calculation (instead of calling `Intl.DateTimeFormat.formatToParts` every frame), `document.hidden` throttling, dynamic subtitle/footer tied to active timezone and language, narrow-window (`<720px`) timezone selector fix, and keyboard shortcut input-focus guard.
+- **Native Desktop Host Source (D)**: Added [native-host-src/](native-host-src/) (`.NET 8 WinForms + WebView2`) implementing always-on-top, frameless draggable overlay, system tray minimization, window bounds persistence, launch-on-startup, and a bidirectional JS↔C# bridge.
 
 ## Build (Windows only)
 
-Requirements: .NET Framework 4.x (the `csc.exe` compiler already ships with Windows 10/11). The three WebView2 SDK DLLs are included in this repository (from the Microsoft WebView2 SDK; they can also be replaced from NuGet package `Microsoft.Web.WebView2`).
-
-```
+### Original host (`app.cs`, .NET Framework 4.x)
+```bat
 build.cmd
 ```
+Produces `OnlineClock.exe` (keep it next to `www\` and the three WebView2 DLLs).
 
-produces `OnlineClock.exe`. You may rename the exe freely (e.g. `在线时钟.exe`) — everything keeps working. Keep the exe next to `www\` and the three DLLs.
+### Enhanced native host (`native-host-src/`, .NET 8 SDK)
+```powershell
+cd native-host-src
+dotnet build -c Release
+```
+See [native-host-src/README.md](native-host-src/README.md) for details.
 
 ## Repository layout
 
 | Path | What it is |
 |---|---|
-| [app.cs](app.cs) | Native window host (WinForms + WebView2), external-link guard, verification mode |
-| [www/index.html](www/index.html) | The whole UI: markup, styles, clock logic, i18n, themes, time zones |
-| [checks.js](checks.js) | Automated functional checks (run when `CLOCK_VERIFY_FILE` is set) |
+| [www/](www/) | Modular frontend UI (`index.html`, `css/styles.css`, `js/*.js`) — no ES module CORS issues |
+| [native-host-src/](native-host-src/) | .NET 8 WinForms + WebView2 host source with tray, always-on-top, frameless overlay & autostart |
+| [app.cs](app.cs) | Original lightweight WinForms + WebView2 host |
+| [升級說明.md](升級說明.md) | Detailed Traditional Chinese v2.0.0 upgrade notes |
 | [gen_icon.py](gen_icon.py) | Regenerates `icon.ico` (needs Pillow) |
-| [build.cmd](build.cmd) | One-command build |
+| [build.cmd](build.cmd) | One-command build for the original `app.cs` host |
 
 ## License
 
@@ -64,57 +67,25 @@ produces `OnlineClock.exe`. You may rename the exe freely (e.g. `在线时钟.ex
 
 ## 中文
 
-一款轻量的 **Windows** 桌面时钟 —— 无需安装、绿色便携。
+一款轻量、完全离线的 **Windows** 桌面时钟与效率工具 —— 无需安装、绿色便携。
 
 ## 下载
 
-从 [Releases](https://github.com/joey20120711-source/online-clock/releases) 页面下载最新构建（`OnlineClock-v1.0.0-win64-portable.zip`）：解压后双击 `在线时钟.exe` 即可。系统要求 Windows 10/11。
+从 [Releases](https://github.com/joey20120711-source/online-clock/releases) 页面下载最新构建（`OnlineClock-v2.0.0-win64-portable.zip`）：解压后双击 `在线时钟.exe` 即可。系统要求 Windows 10/11。
 
-## 预览
+## v2.0.0 升级亮点（方案 A + B + C + D 全功能）
 
-中文界面 / Chinese UI:
-
-![在线时钟 - 中文界面](docs/screenshot-zh.png)
-
-英文界面 / English UI:
-
-![Online Clock - 英文界面](docs/screenshot-en.png)
-
-## 它是干什么的
-
-- 同时显示**数字时间与模拟表盘**，以及日期和星期
-- 支持 **17 个时区**切换：北京、东京、首尔、新加坡、新德里、迪拜、莫斯科、巴黎、伦敦、UTC、纽约、芝加哥、丹佛、洛杉矶、圣保罗、悉尼、奥克兰 —— 数字时间、日期和表盘上的文字都会跟随所选时区联动
-- **6 种主题**（极光青、深海蓝、森林绿、日落橙、星云紫、石墨黑）
-- 可隐藏 / 显示数字时间
-- **全屏显示**（点按钮或按 `F` 键，`Esc` 退出）
-- **中文 / English** 双语界面，右上角即可切换
-- 语言、时区、主题、数字时间显隐等所有设置**自动记忆**
-
-## 技术构成
-
-- 一个极小的原生 **C#（WinForms）外壳**（[app.cs](app.cs)）内嵌 **WebView2** 控件
-- 整个界面就是 [www/index.html](www/index.html) 里的**纯 HTML/CSS/JS**，由 WebView2（Edge Chromium 内核）渲染 —— 想改文字、样式、主题都非常简单
-- 时间格式化使用标准 `Intl.DateTimeFormat` API 配合所选 IANA 时区
+- **外观与显示模式**：支持 **数字 + 表盘** / **翻页钟（Flip Clock）** / **极简大数字**；**12/24 小时制**、**秒数显隐**、**平滑扫秒 / 跳秒**；**繁體中文 / 简体中文 / English** 三语切换；画面亮度滑块与 **OLED 防烧屏微移**。
+- **8 套主题**：极光青、深海蓝、森林绿、日落橙、星云紫、石墨黑 + 浅色系 **晨曦白**、**纸感米**，光晕与下拉菜单自动跟随主题配色。
+- **世界时钟与农历**：支持 **19 个时区**（新增香港、台北）自定义置顶，实时显示昼夜状态、时差、跨日标记与**会议时差模拟滑块**；内置纯离线 **1900–2100 农历与二十四节气**计算。
+- **离线效率工具组**：多组**闹钟**（重复星期、标签、贪睡、4 种 Web Audio 柔和提示音）、**倒计时器**（快捷预设 + 环形进度）、**秒表**（毫秒精度、计次、一键复制）、**番茄钟**（自定义周期、今日统计、专注全屏）。
+- **Bug 修复与性能优化**：修复副标题与页尾写死北京时间、窄窗口（`<720px`）隐藏时区下拉、快捷方式误触发等问题；时区偏移改为每秒缓存并支持后台降频。
+- **原生桌面宿主源码（方案 D）**：新增 [native-host-src/](native-host-src/)（`.NET 8 WinForms + WebView2`），支持窗口置顶、无边框悬浮拖拽、系统托盘常驻、记忆窗口位置大小与开机自启动。详细说明见 [升級說明.md](升級說明.md)。
 
 ## 构建（仅限 Windows）
 
-环境要求：.NET Framework 4.x（Windows 10/11 自带 `csc.exe` 编译器）。仓库内已附带三个 WebView2 SDK DLL（来自微软 WebView2 SDK，也可从 NuGet 包 `Microsoft.Web.WebView2` 替换）。
-
-```
-build.cmd
-```
-
-会生成 `OnlineClock.exe`。可以随意改名（例如 `在线时钟.exe`），功能不受影响。exe 需要与 `www\` 目录和三个 DLL 放在一起。
-
-## 目录结构
-
-| 路径 | 说明 |
-|---|---|
-| [app.cs](app.cs) | 原生窗口外壳（WinForms + WebView2）、外链拦截、验证模式 |
-| [www/index.html](www/index.html) | 完整界面：结构、样式、时钟逻辑、国际化、主题、时区 |
-| [checks.js](checks.js) | 自动化功能检查（设置 `CLOCK_VERIFY_FILE` 时执行） |
-| [gen_icon.py](gen_icon.py) | 重新生成 `icon.ico`（需要 Pillow） |
-| [build.cmd](build.cmd) | 一键构建 |
+- **原有外壳**（.NET Framework 4.x）：运行 `build.cmd` 即可生成 `OnlineClock.exe`。
+- **增强原生宿主**（.NET 8 SDK）：在 `native-host-src/` 目录下执行 `dotnet build -c Release`。
 
 ## 许可证
 
