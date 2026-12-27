@@ -4,6 +4,18 @@
 
 A lightweight, fully offline desktop clock & productivity suite for **Windows** — no installation, fully portable.
 
+## Promo Video (v2.2.1)
+
+<p align="center">
+  <a href="https://github.com/joey20120711-source/online-clock/releases/download/v2.2.1/OnlineClock-Pro-v2.2.1-Promo-1080p60.mp4" title="Watch / Download Full 1080p 60fps Promo Video (with Music)">
+    <img src="docs/promo-preview.webp" width="100%" alt="Online Clock Pro v2.2.1 Promo Video Preview" />
+  </a>
+  <br />
+  <sub>
+    ▶ <a href="https://github.com/joey20120711-source/online-clock/releases/download/v2.2.1/OnlineClock-Pro-v2.2.1-Promo-1080p60.mp4"><strong>Watch / Download Full 1080p 60fps HD Promo Video with Music (MP4, 57s)</strong></a>
+  </sub>
+</p>
+
 ## Preview (v2.1.0)
 
 ![Frosted-Glass Floating Mini Window](docs/preview-mini.png)
@@ -60,7 +72,7 @@ See [native-host-src/README.md](native-host-src/README.md) for details.
 | [native-host-src/](native-host-src/) | .NET 8 WinForms + WebView2 host source with tray, always-on-top, frameless overlay & autostart |
 | [app.cs](app.cs) | Original lightweight WinForms + WebView2 host |
 | [升級說明.md](升級說明.md) | Detailed Traditional Chinese v2.0.0 upgrade notes |
-| [docs/](docs/) | Preview screenshots for v2.0.0 and v1.0 |
+| [docs/](docs/) | Preview screenshots & promo animation for v2.2.1 / v2.1.0 / v2.0.0 |
 | [gen_icon.py](gen_icon.py) | Regenerates `icon.ico` (needs Pillow) |
 | [build.cmd](build.cmd) | One-command build for the original `app.cs` host |
 
@@ -75,6 +87,18 @@ See [native-host-src/README.md](native-host-src/README.md) for details.
 ## 中文
 
 一款轻量、完全离线的 **Windows** 桌面时钟与效率工具 —— 无需安装、绿色便携。
+
+## 宣传视频（v2.2.1）
+
+<p align="center">
+  <a href="https://github.com/joey20120711-source/online-clock/releases/download/v2.2.1/OnlineClock-Pro-v2.2.1-Promo-1080p60.mp4" title="观看 / 下载 1080p 60fps 完整有声宣传片 (MP4)">
+    <img src="docs/promo-preview.webp" width="100%" alt="在线时钟 Pro v2.2.1 宣传视频预览" />
+  </a>
+  <br />
+  <sub>
+    ▶ <a href="https://github.com/joey20120711-source/online-clock/releases/download/v2.2.1/OnlineClock-Pro-v2.2.1-Promo-1080p60.mp4"><strong>点击观看 / 下载 1080p 60fps 完整有声宣传片（MP4，57 秒）</strong></a>
+  </sub>
+</p>
 
 ## 界面预览（v2.1.0）
 
